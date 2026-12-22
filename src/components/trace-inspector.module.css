@@ -137,3 +137,11 @@
     padding-inline: var(--spacing-panel);
   }
 }
+
+/* Below 375 px the total cannot keep 16 px from the status, so it takes its own row. */
+@media (width < 23.4375rem) {
+  .total {
+    grid-area: 2 / 1 / auto / -1;
+    text-align: left;
+  }
+}

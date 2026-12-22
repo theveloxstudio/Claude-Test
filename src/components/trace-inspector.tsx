@@ -166,7 +166,9 @@ function Detail({ trace, hidden }: { trace: Trace; hidden: boolean }) {
             {trace.status}
           </p>
         </div>
-        <p className="col-start-2 row-start-1 text-right font-mono text-figure [word-spacing:-0.25em] tablet:row-span-2">
+        <p
+          className={`${styles.total} col-start-2 row-start-1 text-right font-mono text-figure [word-spacing:-0.25em] tablet:row-span-2`}
+        >
           <span className="sr-only">Total duration </span>
           {trace.duration} ms
         </p>
