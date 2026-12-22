@@ -1,7 +1,12 @@
+import { SiteNav } from "@/components/site-nav";
+
 export default function Home() {
   return (
-    <main>
-      <h1>Packetline</h1>
-    </main>
+    <>
+      <SiteNav />
+      <main id="product">
+        <h1>Packetline</h1>
+      </main>
+    </>
   );
 }

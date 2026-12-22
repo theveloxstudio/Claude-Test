@@ -98,6 +98,9 @@
     0 6px 12px -4px var(--color-shadow-key),
     0 24px 48px -16px var(--color-shadow-ambient);
 
+  --blur-*: initial;
+  --blur-nav: 1rem;
+
   --ease-*: initial;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-cycle: cubic-bezier(0.45, 0, 0.55, 1);
