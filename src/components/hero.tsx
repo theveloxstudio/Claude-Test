@@ -1,5 +1,6 @@
 import { colorShift, hitArea } from "./control-styles";
 import styles from "./hero.module.css";
+import { TraceInspector } from "./trace-inspector";
 
 const action = `${hitArea} ${colorShift} flex h-control items-center justify-center whitespace-nowrap rounded-control px-3 text-ui`;
 
@@ -37,11 +38,9 @@ export function Hero() {
           </a>
         </div>
 
-        {/* Footprint of the trace inspector. */}
-        <div
-          aria-hidden="true"
-          className={`${styles.object} mt-object-top rounded-panel border border-edge bg-panel shadow-panel`}
-        />
+        <div className="mt-object-top">
+          <TraceInspector />
+        </div>
       </div>
     </section>
   );

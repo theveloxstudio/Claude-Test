@@ -2,7 +2,8 @@
   /* The trace's columns. The grid below and the inspector share them. */
   --trace-label: calc(var(--spacing) * 42);
   --trace-value: calc(var(--spacing) * 26);
-  --object-height: calc(var(--spacing) * 98);
+  --object-height: calc(var(--spacing) * 110);
+  --grid-height: calc(var(--spacing) * 192);
   isolation: isolate;
 }
 
@@ -10,7 +11,9 @@
 .grid {
   position: absolute;
   z-index: -1;
-  inset-block: 0 calc(var(--spacing-section) / 2);
+  top: 0;
+  /* Fixed, so the fade stays above the object however tall the object grows. */
+  height: var(--grid-height);
   left: var(--trace-label);
   right: var(--trace-value);
   background: repeating-linear-gradient(
@@ -26,15 +29,11 @@
   max-width: calc(var(--spacing) * 100);
 }
 
-.object {
-  min-height: var(--object-height);
-}
-
 @media (width < 43.8125rem) {
   .hero {
-    --trace-label: calc(var(--spacing) * 23);
+    --trace-label: calc(var(--spacing) * 27);
     --trace-value: calc(var(--spacing) * 17);
-    --object-height: calc(var(--spacing) * 110);
+    --grid-height: calc(var(--spacing) * 212);
   }
 }
 
