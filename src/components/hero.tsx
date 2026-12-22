@@ -1,6 +1,7 @@
 import { colorShift, hitArea } from "./control-styles";
 import styles from "./hero.module.css";
 import { TraceInspector } from "./trace-inspector";
+import { TraceMotion } from "./trace-motion";
 
 const action = `${hitArea} ${colorShift} flex h-control items-center justify-center whitespace-nowrap rounded-control px-3 text-ui`;
 
@@ -38,9 +39,9 @@ export function Hero() {
           </a>
         </div>
 
-        <div className="mt-object-top">
+        <TraceMotion>
           <TraceInspector />
-        </div>
+        </TraceMotion>
       </div>
     </section>
   );

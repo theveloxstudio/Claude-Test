@@ -1,0 +1,99 @@
+/* The pause control sits inside the gap above the object. */
+.motion {
+  margin-top: max(0px, calc(var(--spacing-object-top) - var(--spacing-hit)));
+}
+
+.control {
+  display: flex;
+  justify-content: flex-end;
+  min-height: var(--spacing-hit);
+}
+
+.stage li[role="option"]:active {
+  background: var(--color-well);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control > button {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    animation: enter var(--duration-enter) var(--ease-out) backwards;
+  }
+
+  /* A cover leaves left to right, so the timeline draws at 4 ms per trace ms, done by 1.4 s. */
+  .stage [data-trace] > div:nth-child(2)::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--trace-label) - 1px);
+    right: calc(var(--trace-value) - 1px);
+    background: var(--color-panel);
+    transform: scaleX(0);
+    transform-origin: right;
+    animation: draw calc(248 * var(--duration-trace-ms)) linear 400ms backwards;
+  }
+
+  /* Product motion: each service takes 2 s in turn, then 2 s of rest. */
+  .stage [data-trace] ol > li {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .stage [data-trace] ol > li::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-well);
+    box-shadow: inset 2px 0 var(--color-accent);
+    opacity: 0;
+    animation: turn calc(var(--duration-step) * 6) var(--ease-cycle) 1.6s infinite;
+  }
+
+  .stage [data-trace] ol > li:nth-child(2)::before { animation-delay: calc(var(--duration-step) * 1 + 1.6s); }
+  .stage [data-trace] ol > li:nth-child(3)::before { animation-delay: calc(var(--duration-step) * 2 + 1.6s); }
+  .stage [data-trace] ol > li:nth-child(4)::before { animation-delay: calc(var(--duration-step) * 3 + 1.6s); }
+  .stage [data-trace] ol > li:nth-child(5)::before { animation-delay: calc(var(--duration-step) * 4 + 1.6s); }
+
+  /* Only the cycle pauses, so the entrance can never stop half drawn. */
+  .stage:focus-within [data-trace] ol > li::before,
+  .motion[data-paused="true"] [data-trace] ol > li::before {
+    animation-play-state: paused;
+  }
+
+  @media (hover: hover) {
+    .stage:hover [data-trace] ol > li::before {
+      animation-play-state: paused;
+    }
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(1);
+  }
+}
+
+/* One row's slot is a sixth of the cycle. It fades out before the next fades in. */
+@keyframes turn {
+  0%,
+  16.66%,
+  100% {
+    opacity: 0;
+  }
+  3%,
+  13.66% {
+    opacity: 1;
+  }
+}
