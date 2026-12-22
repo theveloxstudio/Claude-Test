@@ -3,8 +3,6 @@ import styles from "./hero.module.css";
 import { TraceInspector } from "./trace-inspector";
 import { TraceMotion } from "./trace-motion";
 
-const action = `${hitArea} ${colorShift} flex h-control items-center justify-center whitespace-nowrap rounded-control px-3 text-ui`;
-
 export function Hero() {
   return (
     <section
@@ -27,20 +25,12 @@ export function Hero() {
               times add up to the request total and the failing span stands out.
             </p>
           </div>
-          <div className={`${styles.actions} grid gap-action-gap tablet:grid-cols-2`}>
-            <a
-              href="#product"
-              className={`${action} bg-action text-action-label hover:bg-action-hover active:bg-ink-secondary`}
-            >
-              Explore the platform
-            </a>
-            <a
-              href="#documentation"
-              className={`${action} border border-edge text-ink hover:border-edge-control hover:bg-well active:bg-panel`}
-            >
-              Read the documentation
-            </a>
-          </div>
+          <a
+            href="#product"
+            className={`${hitArea} ${colorShift} flex h-control w-full max-w-100 items-center justify-center whitespace-nowrap rounded-control bg-action px-3 text-ui text-action-label hover:bg-action-hover active:bg-ink-secondary tablet:max-w-50`}
+          >
+            Explore the platform
+          </a>
         </div>
 
         <TraceMotion>

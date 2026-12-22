@@ -32,16 +32,11 @@
   );
 }
 
-/* A button pair shares one width, capped at 400 px. */
-.actions {
-  max-width: calc(var(--spacing) * 100);
-}
-
 @media (width < 43.8125rem) {
   .hero {
     --trace-label: calc(var(--spacing) * 27);
     --trace-value: calc(var(--spacing) * 17);
-    --grid-height: calc(var(--spacing) * 212);
+    --grid-height: calc(var(--spacing) * 184);
   }
 }
 

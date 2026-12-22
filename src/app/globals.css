@@ -76,7 +76,6 @@
   --spacing-action-gap: 0.75rem;
   --spacing-object-top: 3rem;
   --spacing-control: 2.5rem;
-  --spacing-control-nav: 2rem;
   --spacing-hit: 2.75rem;
   --spacing-panel: 1.5rem;
   --spacing-row: 2.5rem;
@@ -88,7 +87,6 @@
 
   --breakpoint-*: initial;
   --breakpoint-tablet: 43.8125rem;
-  --breakpoint-desktop: 68.8125rem;
 
   --radius-*: initial;
   --radius-panel: 0.75rem;
