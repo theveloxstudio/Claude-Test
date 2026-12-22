@@ -255,8 +255,17 @@ export function TraceInspector() {
   const [selected, setSelected] = useState(traces[0]);
   // Arrows move focus without selecting. Tab returns to the selected row.
   const [focused, setFocused] = useState<number | null>(null);
+  const detail = useRef<HTMLDivElement>(null);
   const rows = useRef<(HTMLLIElement | null)[]>([]);
   const tabStop = focused ?? traces.indexOf(selected);
+
+  // On a phone the detail sits above the list, so a tap on a lower row can update it off screen.
+  // Keyboard selection does not scroll, which would move the focused row out of view.
+  function selectByPointer(trace: Trace) {
+    setSelected(trace);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    detail.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+  }
 
   function onKeyDown(event: KeyboardEvent, index: number) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -282,7 +291,11 @@ export function TraceInspector() {
       <h2 id="inspector-title" className="sr-only">
         Trace inspector
       </h2>
-      <div id="trace-detail" className="grid *:[grid-area:1/1]">
+      <div
+        ref={detail}
+        id="trace-detail"
+        className="grid scroll-mt-[calc(var(--spacing-nav)+var(--spacing)*4)] *:[grid-area:1/1]"
+      >
         {traces.map((trace) => (
           <Detail key={trace.id} trace={trace} hidden={trace !== selected} />
         ))}
@@ -321,7 +334,7 @@ export function TraceInspector() {
               trace={trace}
               selected={trace === selected}
               tabbable={index === tabStop}
-              onSelect={() => setSelected(trace)}
+              onSelect={() => selectByPointer(trace)}
               onFocus={() => setFocused(index)}
               onKeyDown={(event) => onKeyDown(event, index)}
             />
