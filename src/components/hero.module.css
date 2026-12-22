@@ -1,0 +1,47 @@
+.hero {
+  /* The trace's columns. The grid below and the inspector share them. */
+  --trace-label: calc(var(--spacing) * 42);
+  --trace-value: calc(var(--spacing) * 26);
+  --object-height: calc(var(--spacing) * 98);
+  isolation: isolate;
+}
+
+/* Time grid: the page shares the trace's axis, 31 ms to a division. */
+.grid {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0 calc(var(--spacing-section) / 2);
+  left: var(--trace-label);
+  right: var(--trace-value);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-edge-faint) 0 1px,
+    transparent 1px calc((100% - 1px) / 8)
+  );
+  mask-image: linear-gradient(transparent, black 55%, black 82%, transparent);
+}
+
+/* A button pair shares one width, capped at 400 px. */
+.actions {
+  max-width: calc(var(--spacing) * 100);
+}
+
+.object {
+  min-height: var(--object-height);
+}
+
+@media (width < 43.8125rem) {
+  .hero {
+    --trace-label: calc(var(--spacing) * 23);
+    --trace-value: calc(var(--spacing) * 17);
+    --object-height: calc(var(--spacing) * 110);
+  }
+}
+
+/* Just above the phone switch point the column is too narrow for two lines. */
+@media (width >= 43.8125rem) and (width < 50.625rem) {
+  .title {
+    font-size: min(var(--text-display), 8.8vw);
+    line-height: 1.0625;
+  }
+}

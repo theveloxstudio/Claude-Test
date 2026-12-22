@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { colorShift, hitArea } from "./control-styles";
 
 // The site is a single hero, so these are anchors until the pages exist.
 const links = [
@@ -14,10 +15,6 @@ const links = [
 // Must equal --breakpoint-desktop: media queries cannot read a custom property.
 const desktopQuery = "(min-width: 68.8125rem)";
 
-const colorShift =
-  "transition-colors duration-(--duration-hover) ease-out motion-reduce:transition-none";
-const hitArea =
-  "relative after:absolute after:inset-x-0 after:top-1/2 after:h-hit after:-translate-y-1/2";
 const button = `${hitArea} ${colorShift} inline-flex h-control-nav items-center whitespace-nowrap rounded-control px-3 text-ui`;
 const textLink = `${colorShift} flex h-hit items-center text-ui text-ink-secondary hover:text-ink active:text-ink-tertiary`;
 

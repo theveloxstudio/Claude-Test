@@ -1,3 +1,4 @@
+import { Hero } from "@/components/hero";
 import { SiteNav } from "@/components/site-nav";
 
 export default function Home() {
@@ -5,7 +6,7 @@ export default function Home() {
     <>
       <SiteNav />
       <main id="product">
-        <h1>Packetline</h1>
+        <Hero />
       </main>
     </>
   );
