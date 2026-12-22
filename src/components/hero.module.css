@@ -18,10 +18,18 @@
   right: var(--trace-value);
   background: repeating-linear-gradient(
     90deg,
-    var(--color-edge-faint) 0 1px,
+    var(--color-edge) 0 1px,
     transparent 1px calc((100% - 1px) / 8)
   );
-  mask-image: linear-gradient(transparent, black 55%, black 82%, transparent);
+  /* Barely there behind the head, full where it meets the object. */
+  mask-image: linear-gradient(
+    transparent,
+    rgb(0 0 0 / 0.2) 20%,
+    rgb(0 0 0 / 0.55) 40%,
+    black 56%,
+    black 82%,
+    transparent
+  );
 }
 
 /* A button pair shares one width, capped at 400 px. */

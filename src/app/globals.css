@@ -23,12 +23,15 @@
   --color-edge-control: oklch(0.53 0.026 var(--hue));
   --color-action: var(--ink);
   --color-action-label: var(--color-ground);
-  --color-action-hover: oklch(0.884 0.0105 var(--hue));
+  --color-action-hover: color-mix(in oklab, var(--ink) 91%, var(--color-ground));
   /* Accent means critical-path time and focus. Error means the failing span. */
   --color-accent: var(--accent);
   --color-accent-tint: color-mix(in srgb, var(--accent) 16%, transparent);
-  --color-accent-edge: color-mix(in srgb, var(--accent) 35%, transparent);
   --color-error: var(--error);
+  --color-error-tint: color-mix(in srgb, var(--error) 7%, transparent);
+  --color-error-edge: color-mix(in srgb, var(--error) 35%, transparent);
+  /* The row the product motion is on. Translucent, so a failed row stays red under it. */
+  --color-lit: color-mix(in srgb, var(--ink) 4%, transparent);
   --color-shadow-contact: color-mix(in srgb, var(--shade) 50%, transparent);
   --color-shadow-key: color-mix(in srgb, var(--shade) 50%, transparent);
   --color-shadow-ambient: color-mix(in srgb, var(--shade) 70%, transparent);
@@ -45,22 +48,22 @@
   --text-display: 4rem;
   --text-display--line-height: 4.25rem;
   --text-display--letter-spacing: -0.04em;
-  --text-display--font-weight: 500;
+  --text-display--font-weight: var(--font-weight-medium);
   --text-body: 1rem;
   --text-body--line-height: 1.6;
   --text-body--letter-spacing: -0.005em;
-  --text-body--font-weight: 400;
+  --text-body--font-weight: var(--font-weight-regular);
   --text-ui: 0.9375rem;
   --text-ui--line-height: 1.25rem;
   --text-ui--letter-spacing: -0.005em;
-  --text-ui--font-weight: 500;
+  --text-ui--font-weight: var(--font-weight-medium);
   --text-data: 0.8125rem;
   --text-data--line-height: 1.25rem;
-  --text-data--font-weight: 400;
+  --text-data--font-weight: var(--font-weight-regular);
   --text-figure: 1.75rem;
   --text-figure--line-height: 2rem;
   --text-figure--letter-spacing: -0.04em;
-  --text-figure--font-weight: 500;
+  --text-figure--font-weight: var(--font-weight-medium);
 
   /* Scale: 4 8 12 16 24 32 40 48 64 96 128, on a 4 px base. */
   --spacing: 0.25rem;
@@ -94,6 +97,7 @@
 
   --shadow-*: initial;
   --shadow-panel:
+    inset 0 1px 0 var(--color-edge-faint),
     0 1px 2px var(--color-shadow-contact),
     0 6px 12px -4px var(--color-shadow-key),
     0 24px 48px -16px var(--color-shadow-ambient);

@@ -1,20 +1,61 @@
-/* The pause control sits inside the gap above the object. */
 .motion {
-  margin-top: max(0px, calc(var(--spacing-object-top) - var(--spacing-hit)));
+  --motion-start: 1.6s;
 }
 
-.control {
-  display: flex;
-  justify-content: flex-end;
-  min-height: var(--spacing-hit);
+/* The gap above the object is the end of the time axis: eighths, with fifths between. */
+.axis {
+  position: relative;
+  /* The row is drawing only, so it must not take clicks from the actions above. */
+  pointer-events: none;
+  height: max(var(--spacing-object-top), var(--spacing-hit));
+}
+
+.axis::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--trace-label);
+  right: var(--trace-value);
+  height: calc(var(--spacing) * 2);
+  background:
+    repeating-linear-gradient(90deg, var(--color-edge) 0 1px, transparent 1px calc((100% - 1px) / 8))
+      bottom / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--color-edge) 0 1px, transparent 1px calc((100% - 1px) / 40))
+      bottom / 100% 50% no-repeat;
+}
+
+/* Fifths are 4 px apart on a phone, which reads as texture. */
+@media (width < 43.8125rem) {
+  .axis::before {
+    height: var(--spacing);
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--color-edge) 0 1px,
+      transparent 1px calc((100% - 1px) / 8)
+    );
+    background-size: 100% 100%;
+  }
+}
+
+/* Over the value column, so it never covers the axis. */
+.toggle {
+  position: absolute;
+  pointer-events: auto;
+  top: 50%;
+  right: calc(var(--spacing-panel) - var(--spacing) * 2);
+  translate: 0 -50%;
 }
 
 .stage li[role="option"]:active {
   background: var(--color-well);
 }
 
+.stage [data-mark] {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .control > button {
+  .toggle {
     display: none;
   }
 }
@@ -25,7 +66,7 @@
   }
 
   /* A cover leaves left to right, so the timeline draws at 4 ms per trace ms, done by 1.4 s. */
-  .stage [data-trace] > div:nth-child(2)::after {
+  .stage [data-timeline]::after {
     content: "";
     position: absolute;
     inset-block: 0;
@@ -34,39 +75,42 @@
     background: var(--color-panel);
     transform: scaleX(0);
     transform-origin: right;
-    animation: draw calc(248 * var(--duration-trace-ms)) linear 400ms backwards;
+    animation: draw calc(var(--trace-ms) * var(--duration-trace-ms)) linear 400ms backwards;
   }
 
   /* Product motion: each service takes 2 s in turn, then 2 s of rest. */
-  .stage [data-trace] ol > li {
+  .stage [data-turn] {
     position: relative;
     isolation: isolate;
   }
 
-  .stage [data-trace] ol > li::before {
+  .stage [data-turn]::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--color-well);
-    box-shadow: inset 2px 0 var(--color-accent);
+    background: var(--color-lit);
+    box-shadow: inset 2px 0 var(--color-ink);
     opacity: 0;
-    animation: turn calc(var(--duration-step) * 6) var(--ease-cycle) 1.6s infinite;
   }
 
-  .stage [data-trace] ol > li:nth-child(2)::before { animation-delay: calc(var(--duration-step) * 1 + 1.6s); }
-  .stage [data-trace] ol > li:nth-child(3)::before { animation-delay: calc(var(--duration-step) * 2 + 1.6s); }
-  .stage [data-trace] ol > li:nth-child(4)::before { animation-delay: calc(var(--duration-step) * 3 + 1.6s); }
-  .stage [data-trace] ol > li:nth-child(5)::before { animation-delay: calc(var(--duration-step) * 4 + 1.6s); }
+  .stage [data-turn]::before,
+  .stage [data-mark] {
+    animation: turn calc(var(--duration-step) * 6) var(--ease-cycle) infinite;
+    animation-delay: calc(var(--duration-step) * var(--slot) + var(--motion-start));
+  }
 
   /* Only the cycle pauses, so the entrance can never stop half drawn. */
-  .stage:focus-within [data-trace] ol > li::before,
-  .motion[data-paused="true"] [data-trace] ol > li::before {
+  .stage:focus-within [data-turn]::before,
+  .stage:focus-within [data-mark],
+  .motion[data-paused="true"] [data-turn]::before,
+  .motion[data-paused="true"] [data-mark] {
     animation-play-state: paused;
   }
 
   @media (hover: hover) {
-    .stage:hover [data-trace] ol > li::before {
+    .stage:hover [data-turn]::before,
+    .stage:hover [data-mark] {
       animation-play-state: paused;
     }
   }
@@ -75,7 +119,7 @@
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(var(--enter-rise));
   }
 }
 

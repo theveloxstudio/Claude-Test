@@ -18,13 +18,21 @@ export function TraceMotion({ children }: { children: ReactNode }) {
 
   return (
     <div ref={root} data-paused={paused || offscreen} className={styles.motion}>
-      <div className={styles.control}>
+      <div className={styles.axis}>
         <button
           type="button"
           onClick={() => setPaused(!paused)}
-          className={`${colorShift} h-hit rounded-control px-3 text-data text-ink-tertiary hover:text-ink active:text-ink-secondary`}
+          aria-label={paused ? "Play motion" : "Pause motion"}
+          title={paused ? "Play motion" : "Pause motion"}
+          className={`${styles.toggle} group grid size-hit place-items-center text-ink-tertiary focus-visible:outline-0`}
         >
-          {paused ? "Play motion" : "Pause motion"}
+          <span
+            className={`${colorShift} grid size-7 place-items-center rounded-control border border-edge bg-panel group-hover:border-edge-control group-hover:text-ink group-active:bg-well group-focus-visible:outline-2 group-focus-visible:outline-offset-3 group-focus-visible:outline-accent`}
+          >
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">
+              <path d={paused ? "M2 1l7 4-7 4z" : "M2 1h2v8H2zM6 1h2v8H6z"} />
+            </svg>
+          </span>
         </button>
       </div>
       <div className={styles.stage}>{children}</div>

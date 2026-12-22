@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { routes, traces, workspace, type Span, type Trace } from "@/data/traces";
 import { criticalPath, depthOf, timeOn, type Interval } from "@/lib/critical-path";
 import styles from "./trace-inspector.module.css";
@@ -26,12 +26,17 @@ const position = (start: number, end: number, total: number) => ({
   width: `${((end - start) / total) * 100}%`,
 });
 
+/** A span's turn in the product motion. */
+const slot = (index: number) => ({ "--slot": index }) as CSSProperties;
+
 const solid = (interval: Interval) => (interval.failed ? "fill-error" : "fill-accent");
 
 /** The critical path as one bar. Its parts add up to the whole request. */
-function Ruler({ path, total }: { path: Interval[]; total: number }) {
+function Ruler({ path, trace }: { path: Interval[]; trace: Trace }) {
+  const total = trace.duration;
+
   return (
-    <svg width="100%" height="8" aria-hidden="true" className="relative block">
+    <svg width="100%" height="8" aria-hidden="true" className="relative block overflow-visible">
       {path.map((interval) => (
         <rect
           key={interval.start}
@@ -40,6 +45,18 @@ function Ruler({ path, total }: { path: Interval[]; total: number }) {
           rx="2"
           strokeWidth="1"
           className={`${solid(interval)} stroke-panel`}
+        />
+      ))}
+      {/* Marks the lit service's share, so its pieces can be read as one figure. */}
+      {path.map((interval) => (
+        <rect
+          key={interval.start}
+          data-mark
+          {...position(interval.start, interval.end, total)}
+          y="11"
+          height="2"
+          className="fill-ink"
+          style={slot(trace.spans.findIndex((span) => span.service === interval.service))}
         />
       ))}
     </svg>
@@ -74,11 +91,18 @@ function SpanRow({ span, trace, path }: { span: Span; trace: Trace; path: Interv
   const own = timeOn(path, span.service);
   const failed = Boolean(span.failure);
 
+  const depth = depthOf(trace.spans, span);
+
   return (
-    <li className={`${styles.columns} ${styles.span} font-mono text-data`}>
+    <li
+      data-turn
+      className={`${styles.columns} ${styles.span} ${failed ? "bg-error-tint" : ""} font-mono text-data`}
+      style={slot(trace.spans.indexOf(span))}
+    >
       <span
+        data-depth={depth}
         className={`${styles.depth} whitespace-nowrap ${failed ? "text-error" : "text-ink-secondary"}`}
-        style={{ "--depth": depthOf(trace.spans, span) } as React.CSSProperties}
+        style={{ "--depth": depth } as CSSProperties}
       >
         {span.service}
         <span className="sr-only">
@@ -121,13 +145,27 @@ function Detail({ trace, hidden }: { trace: Trace; hidden: boolean }) {
 
   // Every detail stays in one grid cell, so the panel keeps the tallest height at any width.
   return (
-    <div data-trace={trace.id} className={`${styles.detail} ${hidden ? "invisible" : ""}`}>
+    <div
+      data-trace={trace.id}
+      className={`${styles.detail} ${hidden ? "invisible" : ""}`}
+      style={{ "--trace-ms": trace.duration } as CSSProperties}
+    >
       <div
-        className={`${styles.header} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-panel`}
+        className={`${styles.header} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-edge-faint px-panel`}
       >
-        <h3 className="whitespace-nowrap font-mono text-data text-ink">
-          {trace.method} {trace.path}
-        </h3>
+        <div className="flex items-center gap-2 font-mono text-data">
+          <h3 className="whitespace-nowrap text-ink">
+            {trace.method} {trace.path}
+          </h3>
+          <p
+            className={`rounded-bar border px-2 ${
+              failure ? "border-error-edge bg-error-tint text-error" : "border-edge text-ink-secondary"
+            }`}
+          >
+            <span className="sr-only">status </span>
+            {trace.status}
+          </p>
+        </div>
         <p className="col-start-2 row-start-1 text-right font-mono text-figure [word-spacing:-0.25em] tablet:row-span-2">
           <span className="sr-only">Total duration </span>
           {trace.duration} ms
@@ -137,11 +175,11 @@ function Detail({ trace, hidden }: { trace: Trace; hidden: boolean }) {
         </p>
       </div>
 
-      <div className="relative">
+      <div data-timeline className="relative pb-2">
         <div aria-hidden="true" className={styles.divisions} />
         <div className={`${styles.columns} ${styles.ruler}`}>
           <div className="col-start-2">
-            <Ruler path={path} total={trace.duration} />
+            <Ruler path={path} trace={trace} />
           </div>
         </div>
         <ol aria-label="Services, with time on the critical path" className="relative">
@@ -151,23 +189,18 @@ function Detail({ trace, hidden }: { trace: Trace; hidden: boolean }) {
         </ol>
       </div>
 
-      <p className="mt-2 flex flex-1 items-center gap-2 border-t border-edge-faint px-panel py-4 text-data text-ink-secondary">
+      <p className="flex flex-1 items-center gap-2 border-t border-edge-faint px-panel py-4 text-data text-ink-secondary">
         {failure ? (
           <>
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className="shrink-0 fill-error">
               <path d="M6 0a6 6 0 1 1 0 12A6 6 0 0 1 6 0ZM5.1 3v3.6h1.8V3Zm0 4.5v1.8h1.8V7.5Z" />
             </svg>
             <span className="text-balance">
-              The {failure.service} call {failure.failure} after {failure.duration}
-              {"\u00a0"}ms, so the request returned {trace.status}.
+              The {failure.service} call {failure.failure}, so the request failed.
             </span>
           </>
         ) : (
-          <span className="text-balance">
-            Longest on the critical path: {longest.service}, {longest.own}
-            {"\u00a0"}ms of {trace.duration}
-            {"\u00a0"}ms.
-          </span>
+          <span className="text-balance">Longest on the critical path: {longest.service}.</span>
         )}
       </p>
     </div>
