@@ -1,3 +1,6 @@
+"use client";
+
+import { useRef, useState, type KeyboardEvent } from "react";
 import { routes, traces, workspace, type Span, type Trace } from "@/data/traces";
 import { criticalPath, depthOf, timeOn, type Interval } from "@/lib/critical-path";
 import styles from "./trace-inspector.module.css";
@@ -109,12 +112,16 @@ function SpanRow({ span, trace, path }: { span: Span; trace: Trace; path: Interv
   );
 }
 
-function Detail({ trace }: { trace: Trace }) {
+function Detail({ trace, hidden }: { trace: Trace; hidden: boolean }) {
   const path = criticalPath(trace.spans);
   const failure = trace.spans.find((span) => span.failure);
+  const longest = trace.spans
+    .map(({ service }) => ({ service, own: timeOn(path, service) }))
+    .reduce((top, next) => (next.own > top.own ? next : top));
 
+  // Every detail stays in one grid cell, so the panel keeps the tallest height at any width.
   return (
-    <div className={styles.detail}>
+    <div data-trace={trace.id} className={`${styles.detail} ${hidden ? "invisible" : ""}`}>
       <div
         className={`${styles.header} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-panel`}
       >
@@ -144,28 +151,50 @@ function Detail({ trace }: { trace: Trace }) {
         </ol>
       </div>
 
-      {failure && (
-        <p className="mt-2 flex flex-1 items-center gap-2 border-t border-edge-faint px-panel py-4 text-data text-ink-secondary">
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className="shrink-0 fill-error">
-            <path d="M6 0a6 6 0 1 1 0 12A6 6 0 0 1 6 0ZM5.1 3v3.6h1.8V3Zm0 4.5v1.8h1.8V7.5Z" />
-          </svg>
+      <p className="mt-2 flex flex-1 items-center gap-2 border-t border-edge-faint px-panel py-4 text-data text-ink-secondary">
+        {failure ? (
+          <>
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className="shrink-0 fill-error">
+              <path d="M6 0a6 6 0 1 1 0 12A6 6 0 0 1 6 0ZM5.1 3v3.6h1.8V3Zm0 4.5v1.8h1.8V7.5Z" />
+            </svg>
+            <span className="text-balance">
+              The {failure.service} call {failure.failure} after {failure.duration}
+              {"\u00a0"}ms, so the request returned {trace.status}.
+            </span>
+          </>
+        ) : (
           <span className="text-balance">
-            The {failure.service} call {failure.failure} after {failure.duration}
-            {"\u00a0"}ms, so the request returned {trace.status}.
+            Longest on the critical path: {longest.service}, {longest.own}
+            {"\u00a0"}ms of {trace.duration}
+            {"\u00a0"}ms.
           </span>
-        </p>
-      )}
+        )}
+      </p>
     </div>
   );
 }
 
-function TraceRow({ trace, selected }: { trace: Trace; selected: boolean }) {
+type TraceRowProps = {
+  trace: Trace;
+  selected: boolean;
+  tabbable: boolean;
+  ref: (row: HTMLLIElement | null) => void;
+  onSelect: () => void;
+  onFocus: () => void;
+  onKeyDown: (event: KeyboardEvent) => void;
+};
+
+function TraceRow({ trace, selected, tabbable, onSelect, ...handlers }: TraceRowProps) {
   const failed = trace.status >= 500;
 
   return (
     <li
-      aria-current={selected || undefined}
-      className={`${styles.columns} ${styles.trace} font-mono text-data ${selected ? "bg-well" : ""}`}
+      {...handlers}
+      role="option"
+      aria-selected={selected}
+      tabIndex={tabbable ? 0 : -1}
+      onClick={onSelect}
+      className={`${styles.columns} ${styles.trace} font-mono text-data`}
     >
       <span
         className={`whitespace-nowrap pl-panel ${selected ? "text-ink" : "text-ink-secondary"}`}
@@ -190,7 +219,27 @@ function TraceRow({ trace, selected }: { trace: Trace; selected: boolean }) {
 }
 
 export function TraceInspector() {
-  const selected = traces[0];
+  const [selected, setSelected] = useState(traces[0]);
+  // Arrows move focus without selecting. Tab returns to the selected row.
+  const [focused, setFocused] = useState<number | null>(null);
+  const rows = useRef<(HTMLLIElement | null)[]>([]);
+  const tabStop = focused ?? traces.indexOf(selected);
+
+  function onKeyDown(event: KeyboardEvent, index: number) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const last = traces.length - 1;
+    const target = {
+      ArrowUp: Math.max(index - 1, 0),
+      ArrowDown: Math.min(index + 1, last),
+      Home: 0,
+      End: last,
+    }[event.key];
+
+    if (target !== undefined) rows.current[target]?.focus();
+    else if (event.key === "Enter" || event.key === " ") setSelected(traces[index] ?? selected);
+    else return;
+    event.preventDefault();
+  }
 
   return (
     <section
@@ -200,11 +249,18 @@ export function TraceInspector() {
       <h2 id="inspector-title" className="sr-only">
         Trace inspector
       </h2>
-      <Detail trace={selected} />
+      <div id="trace-detail" className="grid *:[grid-area:1/1]">
+        {traces.map((trace) => (
+          <Detail key={trace.id} trace={trace} hidden={trace !== selected} />
+        ))}
+      </div>
+      <p role="status" className="sr-only">
+        Showing {selected.method} {selected.path}, {selected.duration} ms
+      </p>
 
       <div className="border-t border-edge">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 px-panel pt-4 pb-3">
-          <h3 className="text-ui">Recent traces</h3>
+          <h3 id="traces-title" className="text-ui">Recent traces</h3>
           <dl className="flex flex-wrap gap-x-6 gap-y-1 text-data">
             {figures.map(({ label, value }) => (
               <div key={label} className="flex gap-2">
@@ -214,9 +270,28 @@ export function TraceInspector() {
             ))}
           </dl>
         </div>
-        <ul className="pb-2">
-          {traces.map((trace) => (
-            <TraceRow key={trace.id} trace={trace} selected={trace === selected} />
+        <ul
+          role="listbox"
+          aria-labelledby="traces-title"
+          aria-controls="trace-detail"
+          className="pb-2"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setFocused(null);
+          }}
+        >
+          {traces.map((trace, index) => (
+            <TraceRow
+              key={trace.id}
+              ref={(row) => {
+                rows.current[index] = row;
+              }}
+              trace={trace}
+              selected={trace === selected}
+              tabbable={index === tabStop}
+              onSelect={() => setSelected(trace)}
+              onFocus={() => setFocused(index)}
+              onKeyDown={(event) => onKeyDown(event, index)}
+            />
           ))}
         </ul>
       </div>

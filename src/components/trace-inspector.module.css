@@ -45,6 +45,29 @@
 
 .trace {
   height: var(--spacing-row);
+  cursor: pointer;
+}
+
+.trace[aria-selected="true"] {
+  background: var(--color-well);
+  box-shadow: inset 2px 0 var(--color-accent);
+}
+
+.trace:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .trace[aria-selected="false"]:hover {
+    background: color-mix(in oklab, var(--color-well) 55%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trace {
+    transition: background-color 120ms ease-out;
+  }
 }
 
 /* With room to spare the detail opens up and ends below a 900 px fold. */
