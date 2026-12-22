@@ -1,0 +1,147 @@
+/* The columns come from the hero, so the ruler shares the page grid's axis. */
+.columns {
+  display: grid;
+  grid-template-columns:
+    calc(var(--trace-label) - 1px)
+    minmax(0, 1fr)
+    calc(var(--trace-value) - 1px);
+  align-items: center;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  padding-block: calc(var(--spacing) * 4) calc(var(--spacing) * 3);
+}
+
+.ruler {
+  height: calc(var(--spacing) * 6);
+}
+
+.span {
+  height: var(--spacing-row);
+}
+
+/* Eighths of the trace, carried through the ruler and the rows. */
+.divisions {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--trace-label) - 1px);
+  right: calc(var(--trace-value) - 1px);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-edge-faint) 0 1px,
+    transparent 1px calc((100% - 1px) / 8)
+  );
+}
+
+.depth {
+  padding-left: calc(var(--spacing-panel) + var(--depth) * var(--indent));
+  --indent: calc(var(--spacing) * 3);
+}
+
+/* Elbow from the caller down to the call it made. */
+.depth:not([data-depth="0"]) {
+  position: relative;
+}
+
+.depth:not([data-depth="0"])::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--spacing) * -2);
+  bottom: 50%;
+  left: calc(var(--spacing-panel) + (var(--depth) - 1) * var(--indent) + 2px);
+  width: calc(var(--indent) / 2);
+  border-left: 1px solid var(--color-edge);
+  border-bottom: 1px solid var(--color-edge);
+  border-bottom-left-radius: var(--radius-bar);
+}
+
+.trace {
+  height: var(--spacing-hit);
+  cursor: pointer;
+}
+
+.trace[aria-selected="true"] {
+  background: var(--color-well);
+  box-shadow: inset 2px 0 var(--color-ink);
+}
+
+.trace:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .trace[aria-selected="false"]:hover {
+    background: color-mix(in oklab, var(--color-well) 55%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trace {
+    transition: background-color var(--duration-hover) var(--ease-out);
+  }
+}
+
+/* With room to spare the detail opens up and ends below a 900 px fold. */
+@media (width >= 43.8125rem) and (height >= 50rem) {
+  .detail {
+    min-height: calc(var(--spacing) * 112);
+  }
+
+  .header {
+    padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  }
+
+  .ruler {
+    height: calc(var(--spacing) * 10);
+  }
+
+  .span {
+    height: calc(var(--spacing) * 12);
+  }
+}
+
+@media (width < 43.8125rem) {
+  .detail {
+    min-height: var(--object-height);
+  }
+
+  .ruler {
+    height: calc(var(--spacing) * 8);
+  }
+
+  .span {
+    height: calc(var(--spacing) * 12);
+  }
+
+  .depth {
+    --indent: calc(var(--spacing) * 2);
+  }
+
+  /* The path takes its own line, with the timeline beneath it. */
+  .trace {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--spacing-action-gap);
+    padding-block: calc(var(--spacing) * 3);
+  }
+
+  .trace > :nth-child(2) {
+    order: 3;
+    grid-column: 1 / -1;
+    padding-inline: var(--spacing-panel);
+  }
+}
+
+/* Below 375 px the total cannot keep 16 px from the status, so it takes its own row. */
+@media (width < 23.4375rem) {
+  .total {
+    grid-area: 2 / 1 / auto / -1;
+    text-align: left;
+  }
+}

@@ -1,0 +1,49 @@
+.hero {
+  /* The trace's columns. The grid below and the inspector share them. */
+  --trace-label: calc(var(--spacing) * 42);
+  --trace-value: calc(var(--spacing) * 26);
+  --object-height: calc(var(--spacing) * 110);
+  --grid-height: calc(var(--spacing) * 192);
+  isolation: isolate;
+}
+
+/* Time grid: the page shares the trace's axis, 31 ms to a division. */
+.grid {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  /* Fixed, so the fade stays above the object however tall the object grows. */
+  height: var(--grid-height);
+  left: var(--trace-label);
+  right: var(--trace-value);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-edge) 0 1px,
+    transparent 1px calc((100% - 1px) / 8)
+  );
+  /* Barely there behind the head, full where it meets the object. */
+  mask-image: linear-gradient(
+    transparent,
+    rgb(0 0 0 / 0.2) 20%,
+    rgb(0 0 0 / 0.55) 40%,
+    black 56%,
+    black 82%,
+    transparent
+  );
+}
+
+@media (width < 43.8125rem) {
+  .hero {
+    --trace-label: calc(var(--spacing) * 27);
+    --trace-value: calc(var(--spacing) * 17);
+    --grid-height: calc(var(--spacing) * 184);
+  }
+}
+
+/* Just above the phone switch point the column is too narrow for two lines. */
+@media (width >= 43.8125rem) and (width < 50.625rem) {
+  .title {
+    font-size: min(var(--text-display), 8.8vw);
+    line-height: 1.0625;
+  }
+}
