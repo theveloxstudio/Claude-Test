@@ -7,7 +7,8 @@
   position: relative;
   /* The row is drawing only, so it must not take clicks from the actions above. */
   pointer-events: none;
-  height: max(var(--spacing-object-top), var(--spacing-hit));
+  /* Holds 8 px clear above and below the 32 px pause box at every width. */
+  height: calc(var(--spacing) * 12);
 }
 
 .axis::before {
@@ -42,7 +43,8 @@
   position: absolute;
   pointer-events: auto;
   top: 50%;
-  right: calc(var(--spacing-panel) - var(--spacing) * 2);
+  /* The 32 px box ends on the panel padding; the 44 px target overhangs it. */
+  right: calc(var(--spacing-panel) - (var(--spacing-hit) - var(--spacing) * 8) / 2);
   translate: 0 -50%;
 }
 
