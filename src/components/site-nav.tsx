@@ -73,7 +73,7 @@ export function SiteNav() {
     >
       <nav
         aria-label="Main"
-        className="relative mx-auto flex h-nav max-w-page items-center gap-3 tablet:gap-6"
+        className="relative mx-auto flex h-nav max-w-page items-center gap-1 tablet:gap-6"
       >
         <Link href="/" className="flex h-hit items-center gap-2 text-ui text-ink">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
@@ -92,7 +92,7 @@ export function SiteNav() {
           ))}
         </ul>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-1 tablet:gap-3">
           <button
             ref={toggle}
             type="button"

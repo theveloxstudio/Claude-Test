@@ -44,7 +44,7 @@
 }
 
 .trace {
-  height: var(--spacing-row);
+  height: var(--spacing-hit);
   cursor: pointer;
 }
 
