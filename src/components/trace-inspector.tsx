@@ -285,8 +285,9 @@ export function TraceInspector() {
 
   return (
     <section
+      id="product"
       aria-labelledby="inspector-title"
-      className="overflow-hidden rounded-panel border border-edge bg-panel shadow-panel"
+      className="scroll-mt-[calc(var(--spacing-nav)+var(--spacing)*4)] overflow-hidden rounded-panel border border-edge bg-panel shadow-panel"
     >
       <h2 id="inspector-title" className="sr-only">
         Trace inspector

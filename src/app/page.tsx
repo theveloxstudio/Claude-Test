@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <>
       <SiteNav />
-      <main id="product">
+      <main>
         <Hero />
       </main>
     </>
